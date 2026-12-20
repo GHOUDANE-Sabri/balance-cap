@@ -54,6 +54,7 @@
     ["rameur", "Rameur ou elliptique", "cardio"], ["combat", "Sport de combat", "cardio"],
     ["salle", "Musculation en salle", "force"], ["maison", "Renfo à la maison", "force"],
   ];
+  const EQUIP = [["libre", "Poids libres et machines"], ["machines", "Machines seulement"]];
   const LEVELS = [["debutant", "Débutant"], ["intermediaire", "Intermédiaire"], ["confirme", "Confirmé"]];
   const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
   // Jours d'entraînement : les repos sont répartis dans la semaine
@@ -66,6 +67,7 @@
       goal: GOALS.some((g) => g[0] === s.goal) ? s.goal : c.losing ? "gras" : "maintien",
       sports: Array.isArray(s.sports) ? s.sports : [],
       level: LEVELS.some((l) => l[0] === s.level) ? s.level : "debutant",
+      equip: EQUIP.some((e) => e[0] === s.equip) ? s.equip : "libre",
       // Jours choisis (0 = lundi) ; les anciens réglages en nombre de séances sont repris
       on: Array.isArray(s.on) ? s.on.filter((d) => d >= 0 && d <= 6).sort() : PATTERN[[2, 3, 4, 5, 6].includes(s.days) ? s.days : 3].slice(),
     };
@@ -135,6 +137,13 @@
       haut: ["Développé couché", "Rowing barre", "Développé militaire", "Tirage vertical", "Curl biceps", "Extension triceps à la poulie"],
       bas: ["Squat", "Soulevé de terre jambes tendues", "Presse à cuisses", "Leg curl", "Mollets debout", "Gainage (planche)"],
     },
+    // Salle sans poids libres : uniquement des machines guidées et des poulies
+    machines: {
+      A: ["Presse à cuisses", "Développé assis à la machine (pectoraux)", "Tirage horizontal assis", "Développé épaules à la machine", "Gainage (planche)"],
+      B: ["Leg curl (arrière des cuisses)", "Tirage vertical à la poulie", "Pec deck (écartés à la machine)", "Leg extension (avant des cuisses)", "Crunch à la machine"],
+      haut: ["Développé assis à la machine (pectoraux)", "Tirage horizontal assis", "Développé épaules à la machine", "Tirage vertical à la poulie", "Curl biceps à la poulie", "Extension triceps à la poulie"],
+      bas: ["Presse à cuisses", "Squat guidé (Smith machine)", "Leg extension (avant des cuisses)", "Leg curl (arrière des cuisses)", "Mollets à la machine", "Gainage (planche)"],
+    },
     maison: {
       A: ["Squats", "Pompes (sur les genoux si besoin)", "Tirage avec un élastique ou un sac à dos chargé", "Fentes alternées", "Gainage (planche)"],
       B: ["Pont fessier", "Pompes inclinées, mains sur une chaise", "Dips sur une chaise", "Squats bulgares, pied arrière sur le canapé", "Superman au sol"],
@@ -152,8 +161,8 @@
     const list = EX[place][split].map((n) => [n, /gainage|planche/i.test(n) ? `${sets} × ${level === "debutant" ? 30 : 45} s` : `${sets} × ${reps}`]);
     const min = Math.round(10 + list.length * sets * (0.75 + rest / 60));
     return {
-      kind: "force", title: place === "salle" ? "Musculation" : "Renfo à la maison", type: SPLIT_NAMES[split], list, min,
-      intro: `10 min d'échauffement (cardio léger et mobilité), puis ${rest} s de repos entre les séries.`, met: place === "salle" ? 5 : 4.5,
+      kind: "force", title: place === "maison" ? "Renfo à la maison" : "Musculation", type: SPLIT_NAMES[split] + (place === "machines" ? " · machines" : ""), list, min,
+      intro: `10 min d'échauffement (cardio léger et mobilité), puis ${rest} s de repos entre les séries.`, met: place === "maison" ? 4.5 : 5,
     };
   }
 
@@ -163,7 +172,7 @@
   /* ---------- Programme de la semaine ---------- */
   function program(set) {
     const cardioSports = set.sports.filter((k) => SPORTS.find((s) => s[0] === k)[2] === "cardio");
-    const place = set.sports.includes("salle") ? "salle" : set.sports.includes("maison") ? "maison" : null;
+    const place = set.sports.includes("salle") ? (set.equip === "machines" ? "machines" : "salle") : set.sports.includes("maison") ? "maison" : null;
     const n = set.on.length;
     let s = 0;
     if (place) s = cardioSports.length ? { muscle: Math.max(2, Math.ceil(n * 0.75)), maintien: Math.ceil(n / 2), gras: n >= 3 ? 2 : 1 }[set.goal] : n;
@@ -204,6 +213,7 @@
     $("sportSetup").innerHTML = `
       <div class="sp-group"><h3>Mon objectif</h3>${chips("goal", GOALS, (k) => k === set.goal)}</div>
       <div class="sp-group"><h3>Mes sports</h3>${chips("sports", SPORTS, (k) => set.sports.includes(k))}<p>Un ou plusieurs, le programme les fait tourner</p></div>
+      ${set.sports.includes("salle") ? `<div class="sp-group"><h3>À la salle</h3>${chips("equip", EQUIP, (k) => k === set.equip)}<p>Sans poids libres, le programme n'utilise que des machines guidées et des poulies</p></div>` : ""}
       <div class="sp-group"><h3>Mon niveau</h3>${chips("level", LEVELS, (k) => k === set.level)}</div>
       <div class="sp-group"><h3>Mes jours disponibles</h3>${chips("on", DAY_NAMES.map((d, i) => [String(i), d]), (k) => set.on.includes(Number(k))).replace('class="fchips"', 'class="sp-days"')}<p id="spDaysNote">${set.on.length} séance${set.on.length > 1 ? "s" : ""} par semaine · 6 jours au plus, pour garder un jour de repos</p></div>`;
 

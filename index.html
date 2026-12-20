@@ -1134,16 +1134,27 @@ $("tabs").addEventListener("click", (ev) => {
   if (window.scrollY > 0) window.scrollTo({ top: 0 });
 });
 
-// Filet de sécurité pour Safari sur iPhone : un bouton qui redessine une partie de la page ne doit pas
-// la faire remonter. Seuls les onglets et les boutons qui emmènent ailleurs (data-scroll) ont le droit de la déplacer.
+// Filet de sécurité pour Safari sur iPhone : un bouton qui redessine une partie de la page (tout de suite, ou plus tard
+// après l'enregistrement et la synchronisation) ne doit pas la faire remonter. Pendant 3 s après un bouton, tout
+// déplacement de la page qui ne vient pas du doigt est annulé. Les onglets et les boutons data-scroll peuvent la déplacer.
+const scrollGuard = { y: 0, until: 0 };
+const pageY = () => window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+const setPageY = (y) => { window.scrollTo(0, y); document.documentElement.scrollTop = y; document.body.scrollTop = y; };
 document.addEventListener("click", (ev) => {
-  const b = ev.target.closest("button, summary, .stat, [data-open-sheet]");
-  if (!b || b.closest("#tabs, [data-scroll]")) return;
-  const y = window.scrollY;
-  const keep = () => { if (Math.abs(window.scrollY - y) > 40 && document.documentElement.style.overflow !== "hidden") window.scrollTo(0, y); };
-  requestAnimationFrame(() => { keep(); requestAnimationFrame(keep); });
-  setTimeout(keep, 250);
+  const b = ev.target.closest("button, summary, label, .stat, [data-open-sheet], [data-sp], [data-pref]");
+  if (!b) return;
+  if (b.closest("#tabs, [data-scroll]")) { scrollGuard.until = 0; return; }
+  scrollGuard.y = pageY();
+  scrollGuard.until = Date.now() + 3000;
 }, true);
+// Le doigt ou la molette reprennent la main : on arrête de surveiller
+["touchmove", "wheel", "keydown"].forEach((t) => window.addEventListener(t, () => { scrollGuard.until = 0; }, { passive: true }));
+const restoreIfJumped = () => {
+  if (Date.now() > scrollGuard.until || document.documentElement.style.overflow === "hidden") return;
+  if (Math.abs(pageY() - scrollGuard.y) > 40) setPageY(scrollGuard.y);
+};
+window.addEventListener("scroll", restoreIfJumped, { passive: true });
+document.addEventListener("scroll", restoreIfJumped, { passive: true, capture: true });
 $("tabs").addEventListener("keydown", (ev) => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
   if (!step) return;
