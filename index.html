@@ -12,6 +12,10 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Balance & Cap</title>
+<script>
+// Thème choisi par l'utilisateur (clair ou sombre), sinon celui du téléphone.
+try { const t = localStorage.getItem("bc-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -101,6 +105,12 @@ h2 { font-family: var(--f-display); font-size: 17px; font-weight: 600; line-heig
 .pill.warn { color: var(--warn); }
 #saveState.warn::before { background: var(--warn); }
 
+/* Bouton clair / sombre : la lune en clair, le soleil en sombre */
+.head-actions { display: flex; align-items: center; gap: 8px; }
+.theme-btn { width: 36px; height: 36px; min-height: 0; padding: 0; display: grid; place-items: center; color: var(--ink-2); }
+.theme-btn svg { width: 18px; height: 18px; grid-area: 1 / 1; }
+.theme-btn .sun, .dark-ui .theme-btn .moon { display: none; }
+.dark-ui .theme-btn .sun { display: block; }
 .banner { border: 1px solid var(--line); color: var(--ink-2); background: var(--surface-2); border-radius: 12px; padding: 12px 16px; font-size: 14px; }
 .banner strong { color: var(--ink); font-weight: 600; }
 
@@ -303,7 +313,13 @@ td.num { font-family: var(--f-data); font-size: 13px; }
         <p class="sub">Vos mesures, vos statistiques et la route vers votre poids objectif.</p>
       </div>
     </div>
-    <span class="pill" id="saveState">Chargement…</span>
+    <div class="head-actions">
+      <span class="pill" id="saveState">Chargement…</span>
+      <button type="button" class="ghost theme-btn" id="themeBtn" aria-label="Passer en mode sombre" title="Passer en mode sombre">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
   </header>
 
   <div class="banner" id="exampleBanner" hidden>
@@ -1013,6 +1029,26 @@ $("delPerson").addEventListener("click", () => {
   render();
   closeProfile();
 });
+
+/* ---------- Thème clair / sombre ---------- */
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function syncTheme() {
+  const t = document.documentElement.dataset.theme;
+  const dark = t ? t === "dark" : darkQuery.matches;
+  document.documentElement.classList.toggle("dark-ui", dark);
+  const label = dark ? "Passer en mode clair" : "Passer en mode sombre";
+  $("themeBtn").setAttribute("aria-label", label);
+  $("themeBtn").title = label;
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#111313" : "#f5f6f6";
+}
+$("themeBtn").addEventListener("click", () => {
+  const next = document.documentElement.classList.contains("dark-ui") ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("bc-theme", next); } catch {}
+  syncTheme();
+});
+darkQuery.addEventListener("change", syncTheme);
+syncTheme();
 
 /* ---------- Onglets ---------- */
 const TABS = ["apercu", "poids", "objectif", "corps", "eau"];
