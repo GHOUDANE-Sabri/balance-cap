@@ -10,18 +10,19 @@
   const css = document.createElement("style");
   css.textContent = `
 .chart-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.periods { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-.periods button { background: transparent; border: none; color: var(--muted); padding: 5px 11px; border-radius: 7px; font-size: 0.85rem; }
-.periods button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent); }
+.periods { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+.periods button { background: transparent; border: none; color: var(--ink-2); padding: 4px 12px; min-height: 28px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+.periods button:hover { background: transparent; color: var(--ink); }
+.periods button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--line); }
 .period-sum { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.period-sum b { color: var(--ink); font-family: var(--f-data); font-weight: 600; }
+.period-sum b { color: var(--ink); font-family: var(--f-data); font-weight: 500; }
 .chart-wrap { position: relative; min-width: 0; }
 svg.chart .pt { cursor: pointer; outline: none; }
 svg.chart .pt:focus-visible .vis { stroke-width: 4; }
 .pt-tip { position: absolute; z-index: 5; min-width: 190px; max-width: 240px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 20%, transparent); font-size: 0.85rem; display: grid; gap: 3px; }
 .pt-tip .d { color: var(--muted); font-size: 0.78rem; }
 .pt-tip .d::first-letter { text-transform: uppercase; }
-.pt-tip .w { font-family: var(--f-data); font-size: 1.35rem; font-weight: 600; }
+.pt-tip .w { font-family: var(--f-data); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .pt-tip .r { display: flex; justify-content: space-between; gap: 12px; }
 .pt-tip .r span:last-child { font-family: var(--f-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pt-tip .x { position: absolute; top: 4px; right: 6px; background: none; border: none; color: var(--muted); padding: 2px 6px; font-weight: 400; }
@@ -123,17 +124,17 @@ svg.chart .pt:focus-visible .vis { stroke-width: 4; }
       out += `<text x="${x(t)}" y="${H - 10}" text-anchor="${i === 0 ? "start" : i === ticks ? "end" : "middle"}">${new Date(t).toLocaleDateString("fr-FR", opts)}</text>`;
     }
     if (showGoal) {
-      out += `<line x1="${L}" x2="${W - R}" y1="${y(p.goal)}" y2="${y(p.goal)}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="6 5"/>`;
-      out += `<text x="${W - R}" y="${y(p.goal) - 6}" text-anchor="end" style="fill:var(--good)">objectif ${fmt(p.goal)} kg</text>`;
-      if (goalT) out += `<circle cx="${x(goalT)}" cy="${y(p.goal)}" r="4" fill="var(--good)"/>`;
+      out += `<line x1="${L}" x2="${W - R}" y1="${y(p.goal)}" y2="${y(p.goal)}" stroke="var(--ink-2)" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="6 5"/>`;
+      out += `<text x="${W - R}" y="${y(p.goal) - 6}" text-anchor="end" style="fill:var(--ink-2)">objectif ${fmt(p.goal)} kg</text>`;
+      if (goalT) out += `<circle cx="${x(goalT)}" cy="${y(p.goal)}" r="4" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.5"/>`;
     }
 
     const pts = shown.map((i) => [x(toTime(all[i].d)), y(all[i].w)]);
     const path = (arr) => arr.map((pt, k) => (k ? "L" : "M") + pt[0].toFixed(1) + " " + pt[1].toFixed(1)).join(" ");
     const line = path(pts);
-    out += `<path d="${line} L${pts.at(-1)[0]} ${H - B} L${pts[0][0]} ${H - B} Z" fill="var(--accent)" fill-opacity="0.1" stroke="none"/>`;
-    if (shown.length >= 3) out += `<path d="${path(shown.map((i) => [x(toTime(all[i].d)), y(ma[i])]))}" fill="none" stroke="var(--muted)" stroke-width="1.5"/>`;
-    if (endProj) out += `<line x1="${pts.at(-1)[0]}" y1="${pts.at(-1)[1]}" x2="${x(endProj)}" y2="${y(p.goal)}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+    out += `<path d="${line} L${pts.at(-1)[0]} ${H - B} L${pts[0][0]} ${H - B} Z" fill="var(--accent)" fill-opacity="0.08" stroke="none"/>`;
+    if (shown.length >= 3) out += `<path d="${path(shown.map((i) => [x(toTime(all[i].d)), y(ma[i])]))}" fill="none" stroke="var(--line-strong)" stroke-width="1.5"/>`;
+    if (endProj) out += `<line x1="${pts.at(-1)[0]}" y1="${pts.at(-1)[1]}" x2="${x(endProj)}" y2="${y(p.goal)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>`;
     out += `<path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
 
     const sel = selected ? all.findIndex((e) => e.d === selected) : -1;
@@ -151,7 +152,7 @@ svg.chart .pt:focus-visible .vis { stroke-width: 4; }
     });
     if (sel === -1 || !shown.includes(sel)) {
       const lp = pts.at(-1);
-      out += `<text x="${Math.min(lp[0], W - R - 4)}" y="${lp[1] - 12}" text-anchor="end" style="fill:var(--ink);font-weight:600">${fmt(all[shown.at(-1)].w)} kg</text>`;
+      out += `<text x="${Math.min(lp[0], W - R - 4)}" y="${lp[1] - 16}" text-anchor="end" style="fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round">${fmt(all[shown.at(-1)].w)} kg</text>`;
     }
     svg.innerHTML = out;
 

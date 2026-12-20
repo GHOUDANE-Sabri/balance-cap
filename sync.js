@@ -16,10 +16,11 @@
   const css = document.createElement("style");
   css.textContent = `
 .top-actions { display: flex; align-items: center; gap: 8px; }
-.acct-btn { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
-.acct-btn.synced { background: color-mix(in srgb, var(--good) 14%, transparent); border-color: transparent; color: var(--good); }
-.acct-btn.synced.warn { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
-.acct-btn.synced:hover { filter: brightness(1.1); }
+.acct-btn { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; min-height: 36px; border-radius: 10px; font-size: 14px; }
+.acct-btn.synced { background: transparent; border-color: var(--line); color: var(--ink-2); font-weight: 500; }
+.acct-btn.synced .dot { color: var(--good); }
+.acct-btn.synced.warn .dot { color: var(--warn); }
+.acct-btn.synced:hover { background: var(--surface-2); color: var(--ink); }
 body.signed-in #saveState { display: none; }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .account { width: min(460px, 100%); }
@@ -27,7 +28,7 @@ body.signed-in #saveState { display: none; }
 .account p { margin: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
 .account form { display: grid; gap: 10px; }
 .account .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.account .link { background: none; border: none; padding: 0; color: var(--accent); font-weight: 400; font-size: 0.85rem; text-decoration: underline; justify-self: start; }
+.account .link { background: none; border: none; padding: 0; min-height: 0; color: var(--ink-2); font-weight: 400; font-size: 0.85rem; text-decoration: underline; justify-self: start; }
 .account .msg { font-size: 0.85rem; color: var(--muted); min-height: 1em; }
 .account .msg.bad { color: var(--bad); }
 `;

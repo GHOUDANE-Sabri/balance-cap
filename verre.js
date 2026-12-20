@@ -6,6 +6,7 @@
   const css = document.createElement("style");
   css.textContent = `
 .glass-open { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.glass-open svg { width: 16px; height: 16px; stroke-width: 1.5; color: var(--ink-2); }
 .glass-stage { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; }
 .glass-stage svg { display: block; width: 100%; height: auto; max-height: 50vh; }
 .glass-stage .h { cursor: grab; }
@@ -14,14 +15,14 @@
 .glass-pick { display: grid; place-items: center; gap: 10px; text-align: center; padding: 28px 16px; border: 2px dashed var(--line); border-radius: 12px; color: var(--muted); cursor: pointer; }
 .glass-busy { text-align: center; color: var(--muted); padding: 28px 0; }
 .glass-ref { display: grid; gap: 8px; }
-.glass-ref .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.92rem; color: var(--ink); }
+.glass-ref .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; color: var(--ink); }
 .glass-ref .opt input[type="radio"] { width: auto; }
 .glass-ref .opt select, .glass-ref .opt input[type="number"] { width: 110px; }
 .glass-refline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.9rem; }
 .glass-refline button { padding: 3px 10px; font-size: 0.85rem; }
 .glass-calib { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 0.9rem; }
 .glass-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.glass-result .v { font-family: var(--f-data); font-size: 2.2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.glass-result .v { font-family: var(--f-data); font-size: 36px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.1; }
 .glass-result .v small { font-size: 0.9rem; color: var(--muted); font-weight: 400; margin-left: 4px; }
 .glass-result .tag { margin-top: 4px; }
 .glass-actions { display: flex; flex-wrap: wrap; gap: 8px; }
