@@ -172,7 +172,7 @@ body.signed-in #saveState { display: none; }
   window.persist = function () { localPersist(); push(); };
 
   function apply(data) {
-    book = { example: false, current: data.current, people: data.people.map((p) => ({ id: p.id, profile: p.profile, entries: Array.isArray(p.entries) ? p.entries.slice() : [], water: Array.isArray(p.water) ? p.water.slice() : [] })) };
+    book = { example: false, current: data.current, people: data.people.map((p) => ({ id: p.id, profile: p.profile, entries: Array.isArray(p.entries) ? p.entries.slice() : [], water: Array.isArray(p.water) ? p.water.slice() : [], food: p.food || null, sport: p.sport || null })) };
     selectPerson(data.current);
     creating = false;
     fillForm();

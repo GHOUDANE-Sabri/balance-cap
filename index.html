@@ -151,7 +151,7 @@ button.danger.armed { background: var(--bad); color: #fff; border-color: var(--b
   body { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; gap: 0; background: var(--surface); border-bottom: none; border-top: 1px solid var(--line);
     padding: 4px max(4px, env(safe-area-inset-left, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-right, 0px)); }
-  .tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; min-height: 56px; padding: 8px 0 4px; font-size: 12px; }
+  .tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; min-height: 56px; padding: 8px 0 4px; font-size: 11px; letter-spacing: 0; }
   .tab svg { width: 22px; height: 22px; }
   .tab[aria-selected="true"]::after { top: -5px; bottom: auto; left: 30%; right: 30%; }
 }
@@ -337,6 +337,8 @@ td.num { font-family: var(--f-data); font-size: 13px; }
     <button type="button" class="tab" role="tab" data-go="apercu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Aperçu</button>
     <button type="button" class="tab" role="tab" data-go="poids"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Poids</button>
     <button type="button" class="tab" role="tab" data-go="objectif"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objectif</button>
+    <button type="button" class="tab" role="tab" data-go="repas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>Repas</button>
+    <button type="button" class="tab" role="tab" data-go="sport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Sport</button>
     <button type="button" class="tab" role="tab" data-go="corps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="1.5"/><path d="m9 21 3-7 3 7"/><path d="m5 8 7 2 7-2"/><path d="M12 10v4"/></svg>Corps</button>
     <button type="button" class="tab" role="tab" data-go="eau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>Eau</button>
   </nav>
@@ -442,6 +444,37 @@ td.num { font-family: var(--f-data); font-size: 13px; }
         <p class="advice" id="goalAdvice"></p>
       </section>
 
+      <!-- Repas : idées pour la journée (repas.js), puis les préférences alimentaires -->
+      <section class="panel" id="mealsPanel" data-tab="repas" aria-labelledby="mealsTitle">
+        <div class="meals-head">
+          <div>
+            <h2 id="mealsTitle">Repas du jour</h2>
+            <div class="meals-target" id="mealsTarget"></div>
+          </div>
+          <div class="meals-btns">
+            <button type="button" class="ghost" id="mealsPrefs">Mes préférences</button>
+            <button type="button" class="ghost" id="mealsShuffle">Autres idées</button>
+          </div>
+        </div>
+        <p class="meals-note" id="mealsNote"></p>
+        <p class="meals-note" id="mealsActive"></p>
+        <div class="meals" id="mealsList"></div>
+        <div class="meals-total" id="mealsTotal"></div>
+      </section>
+
+      <section class="panel" id="prefsPanel" data-tab="repas" aria-labelledby="prefsTitle">
+        <h2 id="prefsTitle">Mes préférences alimentaires</h2>
+        <div id="prefsBody"></div>
+        <p class="meals-note">Valeurs caloriques estimées pour une portion. Avec une allergie, vérifiez toujours les étiquettes.</p>
+      </section>
+
+      <!-- Sport : réglages puis programme de la semaine (sport.js) -->
+      <section class="panel" id="sportSetupPanel" data-tab="sport" aria-labelledby="sportSetupTitle">
+        <h2 id="sportSetupTitle">Mes choix</h2>
+        <div id="sportSetup"></div>
+      </section>
+      <section class="panel" id="sportPlan" data-tab="sport" aria-labelledby="sportTitle"></section>
+
       <section class="panel" id="chartPanel" data-tab="poids" aria-labelledby="chartTitle">
         <h2 id="chartTitle">Évolution du poids</h2>
         <div class="chart-box"><svg class="chart" id="chart" viewBox="0 0 680 280" role="img" aria-label="Courbe du poids"></svg></div>
@@ -544,7 +577,7 @@ async function initStore() {
     const data = await store.load();
     let people = null;
     if (data && Array.isArray(data.people) && data.people.length) {
-      people = data.people.map((p) => ({ id: p.id || newId(), profile: p.profile, entries: Array.isArray(p.entries) ? p.entries.slice() : [], water: Array.isArray(p.water) ? p.water.slice() : [] }));
+      people = data.people.map((p) => ({ id: p.id || newId(), profile: p.profile, entries: Array.isArray(p.entries) ? p.entries.slice() : [], water: Array.isArray(p.water) ? p.water.slice() : [], food: p.food || null, sport: p.sport || null }));
     } else if (data && data.profile) {
       people = [{ id: newId(), profile: data.profile, entries: Array.isArray(data.entries) ? data.entries.slice() : [] }];
     }
@@ -1051,7 +1084,7 @@ darkQuery.addEventListener("change", syncTheme);
 syncTheme();
 
 /* ---------- Onglets ---------- */
-const TABS = ["apercu", "poids", "objectif", "corps", "eau"];
+const TABS = ["apercu", "poids", "objectif", "repas", "sport", "corps", "eau"];
 let tab = "apercu";
 try { const t = localStorage.getItem("bc-onglet"); if (TABS.includes(t)) tab = t; } catch {}
 function showTab(t, focus) {
@@ -1095,6 +1128,8 @@ if ("serviceWorker" in navigator) {
 <script src="graphique.js"></script>
 <script src="details.js"></script>
 <script src="verre.js"></script>
+<script src="repas.js"></script>
+<script src="sport.js"></script>
 <script src="sync.js"></script>
 </body>
 </html>
