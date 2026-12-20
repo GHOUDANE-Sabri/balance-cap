@@ -7,7 +7,9 @@
 .meals-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 16px; }
 .meals-target { font-family: var(--f-data); font-size: 32px; line-height: 1.1; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 4px; }
 .meals-target small { font-size: 13px; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-left: 8px; }
-.meals-note { font-size: 13px; color: var(--muted); margin: 0; }
+.meals-note { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0; }
+.meals-note + .meals-note { margin-top: -8px; }
+#prefsBody { display: grid; gap: 16px; }
 .meals-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .meals { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .meal { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 8px; align-content: start; background: var(--surface); }
@@ -155,6 +157,8 @@
     else t = c.tdee - 500;
     return Math.max(minSafe, Math.round(t / 10) * 10);
   }
+
+  window.bcDayTarget = dayTarget;
 
   // Hasard reproductible : les mêmes idées toute la journée, jusqu'à ce qu'on en demande d'autres.
   const hash = (s) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };

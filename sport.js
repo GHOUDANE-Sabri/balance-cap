@@ -4,18 +4,31 @@
   const css = document.createElement("style");
   css.textContent = `
 .sp-group { display: grid; gap: 8px; }
+#sportSetup, #sportPlan { gap: 16px; }
+#sportSetup { display: grid; }
 .sp-group + .sp-group { padding-top: 16px; border-top: 1px solid var(--line); }
 .sp-group p { margin: 0; font-size: 13px; color: var(--muted); }
 .sp-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px 20px; }
 .sp-sum div { display: grid; gap: 2px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
 .sp-sum b { font-family: var(--f-data); font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .sp-sum span { font-size: 13px; color: var(--muted); }
+@media (max-width: 600px) {
+  .sp-sum { grid-template-columns: 1fr; gap: 0; }
+  .sp-sum div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-left: none; border-bottom: 1px solid var(--line); }
+  .sp-sum div:first-child { padding-top: 0; }
+  .sp-sum div:last-child { border-bottom: none; padding-bottom: 0; }
+  .sp-sum b { order: 2; white-space: nowrap; }
+  .sp-sum span { order: 1; font-size: 14px; color: var(--ink-2); }
+}
 .sp-week { display: grid; gap: 8px; }
 .sp-day { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; gap: 4px; background: var(--surface); }
 .sp-day.rest { background: transparent; border-style: dashed; padding-block: 8px; }
 .sp-day-top { display: flex; align-items: baseline; gap: 12px; }
 .sp-dname { font-family: var(--f-data); font-size: 12px; color: var(--muted); width: 32px; flex: none; }
 .sp-title { font-weight: 600; font-size: 15px; flex: 1; min-width: 0; }
+.sp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sp-days .fchip { padding: 4px 0; border-radius: 10px; min-height: 40px; font-family: var(--f-data); font-size: 13px; }
+.sp-note { margin: 0 0 8px; }
 .sp-day.rest .sp-title { font-weight: 400; color: var(--muted); font-size: 14px; }
 .sp-kcal { font-family: var(--f-data); font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sp-meta { font-size: 13px; color: var(--muted); padding-left: 44px; }
@@ -42,7 +55,6 @@
     ["salle", "Musculation en salle", "force"], ["maison", "Renfo à la maison", "force"],
   ];
   const LEVELS = [["debutant", "Débutant"], ["intermediaire", "Intermédiaire"], ["confirme", "Confirmé"]];
-  const DAYS = [2, 3, 4, 5, 6];
   const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
   // Jours d'entraînement : les repos sont répartis dans la semaine
   const PATTERN = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
@@ -54,7 +66,8 @@
       goal: GOALS.some((g) => g[0] === s.goal) ? s.goal : c.losing ? "gras" : "maintien",
       sports: Array.isArray(s.sports) ? s.sports : [],
       level: LEVELS.some((l) => l[0] === s.level) ? s.level : "debutant",
-      days: DAYS.includes(s.days) ? s.days : 3,
+      // Jours choisis (0 = lundi) ; les anciens réglages en nombre de séances sont repris
+      on: Array.isArray(s.on) ? s.on.filter((d) => d >= 0 && d <= 6).sort() : PATTERN[[2, 3, 4, 5, 6].includes(s.days) ? s.days : 3].slice(),
     };
   };
 
@@ -111,7 +124,7 @@
     // Durée : on additionne ce que chaque ligne annonce, sinon la durée de base
     const minutes = blocks.reduce((a, b) => a + (parseInt((b.match(/^(\d+) min/) || [])[1], 10) || 0), 0);
     const est = { endurance: d + 15, fractionne: d + 5, leger: 30 }[kind];
-    return { kind: "cardio", sport, title: `${SPORTS.find((s) => s[0] === sport)[1]} · ${titles[kind]}`, blocks, min: Math.max(minutes, est), met: S.met[kind] };
+    return { kind: "cardio", sport, title: SPORTS.find((s) => s[0] === sport)[1], type: titles[kind], blocks, min: Math.max(minutes, est), met: S.met[kind] };
   }
 
   /* ---------- Séances de musculation ---------- */
@@ -139,7 +152,7 @@
     const list = EX[place][split].map((n) => [n, /gainage|planche/i.test(n) ? `${sets} × ${level === "debutant" ? 30 : 45} s` : `${sets} × ${reps}`]);
     const min = Math.round(10 + list.length * sets * (0.75 + rest / 60));
     return {
-      kind: "force", title: `${place === "salle" ? "Musculation" : "Renfo à la maison"} · ${SPLIT_NAMES[split]}`, list, min,
+      kind: "force", title: place === "salle" ? "Musculation" : "Renfo à la maison", type: SPLIT_NAMES[split], list, min,
       intro: `10 min d'échauffement (cardio léger et mobilité), puis ${rest} s de repos entre les séries.`, met: place === "salle" ? 5 : 4.5,
     };
   }
@@ -151,7 +164,7 @@
   function program(set) {
     const cardioSports = set.sports.filter((k) => SPORTS.find((s) => s[0] === k)[2] === "cardio");
     const place = set.sports.includes("salle") ? "salle" : set.sports.includes("maison") ? "maison" : null;
-    const n = set.days;
+    const n = set.on.length;
     let s = 0;
     if (place) s = cardioSports.length ? { muscle: Math.max(2, Math.ceil(n * 0.75)), maintien: Math.ceil(n / 2), gras: n >= 3 ? 2 : 1 }[set.goal] : n;
     s = Math.min(s, n);
@@ -177,7 +190,7 @@
       }
     }
     const week = DAY_NAMES.map((name) => ({ name }));
-    PATTERN[n].forEach((d, i) => { week[d].s = sessions[i]; });
+    set.on.forEach((d, i) => { week[d].s = sessions[i]; });
     return { week, sessions, place, cardioSports };
   }
 
@@ -190,10 +203,14 @@
     const set = settingsOf(state), c = calc(), p = state.profile;
     $("sportSetup").innerHTML = `
       <div class="sp-group"><h3>Mon objectif</h3>${chips("goal", GOALS, (k) => k === set.goal)}</div>
-      <div class="sp-group"><h3>Mes sports</h3>${chips("sports", SPORTS, (k) => set.sports.includes(k))}<p>Choisissez-en un ou plusieurs : le programme les fait tourner.</p></div>
+      <div class="sp-group"><h3>Mes sports</h3>${chips("sports", SPORTS, (k) => set.sports.includes(k))}<p>Un ou plusieurs, le programme les fait tourner</p></div>
       <div class="sp-group"><h3>Mon niveau</h3>${chips("level", LEVELS, (k) => k === set.level)}</div>
-      <div class="sp-group"><h3>Séances par semaine</h3>${chips("days", DAYS.map((d) => [String(d), String(d)]), (k) => Number(k) === set.days)}</div>`;
+      <div class="sp-group"><h3>Mes jours disponibles</h3>${chips("on", DAY_NAMES.map((d, i) => [String(i), d]), (k) => set.on.includes(Number(k))).replace('class="fchips"', 'class="sp-days"')}<p id="spDaysNote">${set.on.length} séance${set.on.length > 1 ? "s" : ""} par semaine · 6 jours au plus, pour garder un jour de repos</p></div>`;
 
+    if (!set.on.length) {
+      $("sportPlan").innerHTML = `<h2 id="sportTitle">Mon programme</h2><p class="empty">Choisissez au moins un jour où vous êtes disponible.</p>`;
+      return;
+    }
     if (!set.sports.length) {
       $("sportPlan").innerHTML = `<h2 id="sportTitle">Mon programme</h2><p class="empty">Choisissez au moins un sport ci-dessus pour obtenir votre programme de la semaine.</p>`;
       return;
@@ -221,10 +238,10 @@
       const x = d.s;
       const body = x.kind === "cardio"
         ? `<ol>${x.blocks.map((b) => `<li>${b}</li>`).join("")}${x.finish ? `<li>${x.finish}</li>` : ""}</ol>`
-        : `<p class="note" style="margin:0 0 8px">${x.intro}</p><table class="sp-ex"><tbody>${x.list.map(([n, r]) => `<tr><td>${n}</td><td>${r}</td></tr>`).join("")}</tbody></table>${x.finish ? `<p class="note" style="margin:0 0 8px">${x.finish}</p>` : ""}`;
+        : `<p class="note sp-note">${x.intro}</p><table class="sp-ex"><tbody>${x.list.map(([n, r]) => `<tr><td>${n}</td><td>${r}</td></tr>`).join("")}</tbody></table>${x.finish ? `<p class="note sp-note">${x.finish}</p>` : ""}`;
       return `<div class="sp-day">
         <div class="sp-day-top"><span class="sp-dname">${d.name}</span><span class="sp-title">${x.title}</span><span class="sp-kcal">≈ ${fmt(kcal(x), 0)} kcal</span></div>
-        <span class="sp-meta">Environ ${hm(x.min)}</span>
+        <span class="sp-meta">${x.type} · environ ${hm(x.min)}</span>
         <details><summary>Voir la séance</summary>${body}</details>
       </div>`;
     }).join("");
@@ -233,10 +250,10 @@
     $("sportPlan").innerHTML = `
       <h2 id="sportTitle">Mon programme pour ${goalLabel}</h2>
       <div class="sp-sum">
-        <div><b>${set.days} séances</b><span>par semaine</span></div>
-        <div><b>${hm(totalMin)}</b><span>de sport par semaine</span></div>
-        <div><b>≈ ${fmt(totalKcal, 0)} kcal</b><span>dépensées par semaine</span></div>
-        ${c.remaining > 0.3 ? `<div><b>${fmt(c.remaining)} kg</b><span>encore à perdre</span></div>` : ""}
+        <div><b>${set.on.length}</b><span>Séances par semaine</span></div>
+        <div><b>${hm(totalMin)}</b><span>Temps de sport</span></div>
+        <div><b>≈ ${fmt(totalKcal, 0)} kcal</b><span>Calories dépensées</span></div>
+        ${c.remaining > 0.3 ? `<div><b>${fmt(c.remaining)} kg</b><span>Encore à perdre</span></div>` : ""}
       </div>
       ${set.goal === "gras" ? `<p class="advice">En plus de votre alimentation, ces séances font perdre environ ${fmt(perMonth, 1)} kg de graisse de plus par mois.</p>` : ""}
       ${notes.map((t) => `<p class="advice warn">${t}</p>`).join("")}
@@ -251,7 +268,13 @@
     const [g, k] = b.dataset.sp.split(":");
     const set = settingsOf(state);
     if (g === "sports") set.sports = set.sports.includes(k) ? set.sports.filter((x) => x !== k) : [...set.sports, k];
-    else if (g === "days") set.days = Number(k);
+    else if (g === "on") {
+      const d = Number(k);
+      if (set.on.includes(d)) set.on = set.on.filter((x) => x !== d);
+      else if (set.on.length >= 6) { $("spDaysNote").textContent = "Gardez un jour de repos : retirez d'abord un autre jour"; return; }
+      else set.on = [...set.on, d].sort();
+      delete set.days;
+    }
     else set[g] = k;
     state.sport = set;
     persist();
